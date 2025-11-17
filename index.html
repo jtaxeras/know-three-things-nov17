@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know Three Things — November 17</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    header {
+      max-width: 900px;
+      margin: auto;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.2rem;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      max-width: 900px;
+      margin: 20px auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    input, select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+
+    .cards {
+      max-width: 900px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .meta {
+      font-size: 0.75rem;
+      color: #777;
+      margin-bottom: 8px;
+    }
+
+    ol {
+      padding-left: 20px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Know Three Things — November 17</h1>
+    <div class="subtitle">Science mini-facts for curious students</div>
+  </header>
+
+  <div class="controls">
+    <input id="search" type="text" placeholder="Search facts..." />
+    <select id="categoryFilter">
+      <option value="All">All Categories</option>
+    </select>
+    <select id="sort">
+      <option value="date-desc">Newest First</option>
+      <option value="date-asc">Oldest First</option>
+      <option value="title-asc">Title A–Z</option>
+    </select>
+  </div>
+
+  <div id="cards" class="cards"></div>
+
+  <footer>Static version — ideal for classrooms and simple hosting.</footer>
+
+  <script>
+    const data = [
+      { id:1, title:"Luna 17 & Lunokhod 1", date:"1970-11-17", category:"Space", bullets:["Luna 17 landed on the Moon.","It carried Lunokhod 1, the first Moon rover.","Lunokhod 1 studied lunar soil."]},
+      { id:2, title:"Modified Julian Date", date:"1858-11-17", category:"Astronomy", bullets:["Nov 17 is the zero-point for the MJD.","Astronomers use it for easier date math.","Helpful in space observations."]},
+      { id:3, title:"Computer Mouse Patent", date:"1970-11-17", category:"Technology", bullets:["Douglas Engelbart patented the mouse.","It was originally made of wood.","It changed computer use forever."]},
+      { id:4, title:"Roentgenium Named", date:"2006-11-17", category:"Chemistry", bullets:["Element 111 became Roentgenium.","It is man-made and very heavy.","Named after Wilhelm Röntgen."]},
+      { id:5, title:"Leonid Meteor Storm", date:"1966-11-17", category:"Astronomy", bullets:["A major Leonid storm occurred.","Thousands of meteors were visible.","Caused by comet debris."]},
+      { id:6, title:"Spirit of Texas Helicopter", date:"1982-11-17", category:"Aviation", bullets:["Historic helicopter displayed.","It circled the world.","An aviation milestone."]},
+      { id:7, title:"Leonids & Tempel–Tuttle", date:"2002-11-17", category:"Astronomy", bullets:["Strong Leonid shower.","Comet debris causes meteors.","Meteor showers are predictable."]},
+      { id:8, title:"Biology Breakthroughs", date:"2013-11-17", category:"Biology", bullets:["Self-healing battery idea.","Mini kidney tissues grown.","New science for tech & medicine."]}
+    ];
+
+    const searchInput = document.getElementById('search');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const sortSelect = document.getElementById('sort');
+    const cardsContainer = document.getElementById('cards');
+
+    const categories = Array.from(new Set(data.map(d => d.category)));
+    categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      categoryFilter.appendChild(opt);
+    });
+
+    function renderCards() {
+      const query = searchInput.value.toLowerCase();
+      const selectedCat = categoryFilter.value;
+      const sortBy = sortSelect.value;
+
+      let items = data
+        .filter(d => selectedCat === 'All' || d.category === selectedCat)
+        .filter(d => (d.title + d.bullets.join(' ')).toLowerCase().includes(query));
+
+      if (sortBy === 'date-desc') items.sort((a,b) => new Date(b.date) - new Date(a.date));
+      if (sortBy === 'date-asc') items.sort((a,b) => new Date(a.date) - new Date(b.date));
+      if (sortBy === 'title-asc') items.sort((a,b) => a.title.localeCompare(b.title));
+
+      cardsContainer.innerHTML = items.map(item => `
+        <div class="card">
+          <h2>${item.title}</h2>
+          <div class="meta">${item.date} • ${item.category}</div>
+          <ol>
+            ${item.bullets.map(b => `<li>${b}</li>`).join('')}
+          </ol>
+        </div>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', renderCards);
+    categoryFilter.addEventListener('change', renderCards);
+    sortSelect.addEventListener('change', renderCards);
+
+    renderCards();
+  </script>
+</body>
+</html>
